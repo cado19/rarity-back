@@ -70,7 +70,7 @@ if (! empty($data->custom_rate) && $data->custom_rate > 0) {
 
     $account->fetch_role_id();
 
-    if ($data->custom_rate > $account->agent_rate) {
+    if ($data->custom_rate < $account->agent_rate) {
         echo json_encode([
             "status"  => "Error",
             "message" => "Set amount is too low. Min for selected vehicle: {$account->agent_rate}",

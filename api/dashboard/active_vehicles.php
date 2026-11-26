@@ -1,5 +1,6 @@
 <?php
-// THIS FILE WILL DELIVER THE NUMMBER OF ACTIVE VEHICLES TO EXTERNAL REQUESTS
+// api/dashboard/active_vehicles.php
+// THIS FILE WILL DELIVER ACTIVE VEHICLES AND THEIR BOOKINGS TO EXTERNAL REQUESTS
 
 // Headers
 header('Access-Control-Allow-Origin: *');
@@ -24,12 +25,14 @@ $result = $fleet->active_vehicles();
 // get row count
 $num = $result->rowCount();
 
-$response = [];
+$vehicles = [];
+while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
+    $vehicles[] = $row;
+}
 
-$message = "Active vehicles received";
-$count   = $num;
-
-$response['message']      = $message;
-$response['active_count'] = $count;
-
-echo json_encode($response);
+echo json_encode([
+    "status"       => "Success",
+    "message"      => "Active vehicles received",
+    "active_count" => $num,
+    "data"         => $vehicles,
+]);
