@@ -693,11 +693,21 @@ class Booking
         ]);
     }
 
+    // Get all booking payments for a booking
     public function getBookingPayments()
     {
         $query = "SELECT * FROM booking_payments WHERE booking_id = ? ORDER BY created_at DESC";
         $stmt  = $this->con->prepare($query);
         $stmt->execute([$this->id]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Get all booking payments
+    public function getAllBookingPayments()
+    {
+        $query = "SELECT * FROM booking_payments ORDER BY created_at DESC";
+        $stmt  = $this->con->prepare($query);
+        $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
