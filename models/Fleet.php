@@ -947,10 +947,11 @@ class Fleet
     //count the total number of vehicles actively out there (active booking)
     public function active_vehicles()
     {
-        $status = "active";
-        $sql    = "SELECT b.vehicle_id, b.id AS booking_id, v.make, v.model, v.number_plate, b.end_date, b.booking_no FROM vehicle_basics v JOIN bookings b ON b.vehicle_id = v.id WHERE status = ?";
-        $stmt   = $this->con->prepare($sql);
-        $stmt->execute([$status]);
+        $status  = "active";
+        $deleted = "false";
+        $sql     = "SELECT b.vehicle_id, b.id AS booking_id, v.make, v.model, v.number_plate, b.end_date, b.booking_no FROM vehicle_basics v JOIN bookings b ON b.vehicle_id = v.id WHERE b.status = ? AND v.deleted = ?";
+        $stmt    = $this->con->prepare($sql);
+        $stmt->execute([$status, $deleted]);
         return $stmt;
 
     }
