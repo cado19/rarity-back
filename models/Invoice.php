@@ -62,6 +62,28 @@ class Invoice
         ];
     }
 
+    // update invoice
+    public function update()
+    {
+        $stmt = $this->con->prepare("
+        UPDATE invoices
+        SET
+            subject = ?,
+            due_date = ?,
+            terms = ?,
+            billed_to = ?
+        WHERE id = ?
+    ");
+
+        return $stmt->execute([
+            $this->subject,
+            $this->due_date,
+            $this->terms,
+            $this->billed_to,
+            $this->id,
+        ]);
+    }
+
     // Get all invoices
     public function getAll()
     {
@@ -259,8 +281,10 @@ class Invoice
             $pstmt->execute([$this->id]);
             $summary = $pstmt->fetch(PDO::FETCH_ASSOC);
 
-            $invoice['total_paid'] = $summary['total_paid'];
-            $invoice['balance']    = ($invoice['duration_days'] * $invoice['daily_rate']) - $invoice['total_paid'];
+            $invoice['grand_total'] = $invoice['duration_days'] * $invoice['daily_rate']; // The total amount / cost of the invoice
+
+            $invoice['total_paid'] = $summary['total_paid'];                                                        // Total amount paid for the invoice
+            $invoice['balance']    = ($invoice['duration_days'] * $invoice['daily_rate']) - $invoice['total_paid']; // Balance left after payments deducted
 
             // full payment history
             $pquery2 = "SELECT id, amount, payment_mode, payment_code, payment_time, notes

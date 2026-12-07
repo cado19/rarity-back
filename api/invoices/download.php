@@ -160,12 +160,39 @@ $html .= "
           <tr>
             <td>{$description}  Hire</td>
             <td>{$details['duration_days']}</td>
-            <td>{$details['daily_rate']}</td>
-            <td>{$details['balance']}</td>
+            <td>" . number_format($details['daily_rate'], 2) . "</td>
+            <td>" . number_format($details['grand_total'], 2) . "</td>
           </tr>
         </tbody>
       </table>
 ";
+
+$html .= "
+      <table style='width:40%; margin-left:auto; margin-top:20px;'>
+
+          <tr>
+              <td><strong>Grand Total</strong></td>
+              <td style='text-align:right;'>
+                  KES " . number_format($details['grand_total'], 2) . "
+              </td>
+          </tr>
+
+          <tr>
+              <td><strong>Total Paid</strong></td>
+              <td style='text-align:right;'>
+                  KES " . number_format($details['total_paid'], 2) . "
+              </td>
+          </tr>
+
+          <tr>
+              <td><strong>Balance</strong></td>
+              <td style='text-align:right; color:red;'>
+                  KES " . number_format($details['balance'], 2) . "
+              </td>
+          </tr>
+
+      </table>
+      ";
 
 $html .= '<div id="payment-details">';
 
