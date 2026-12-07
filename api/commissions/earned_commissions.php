@@ -80,7 +80,7 @@ if ($num > 0) {
             $commission        = ($total * $agent->commission_amount) / 100;
             $total_commission += $commission;
         } else {
-            $commission        = $agent->commission_amount;
+            $commission        = $agent->commission_amount * $duration;
             $total_commission += $commission;
         }
 

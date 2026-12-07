@@ -69,17 +69,35 @@ if (! empty($data->custom_rate) && $data->custom_rate > 0) {
     }
 
     $account->fetch_role_id();
+    $commissionable = 1;
+    $below_rate     = 0;
 
     if ($data->custom_rate < $account->agent_rate) {
-        echo json_encode([
-            "status"  => "Error",
-            "message" => "Set amount is too low. Min for selected vehicle: {$account->agent_rate}",
-        ]);
-        exit;
+        // echo json_encode([
+        //     "status"  => "Error",
+        //     "message" => "Set amount is too low. Min for selected vehicle: {$account->agent_rate}",
+        // ]);
+        // exit;
+        if (empty($data->force_update)) {
+
+            echo json_encode([
+                "status"  => "Warning",
+                "message" => "This rate is below the approved agent rate of {$account->agent_rate}. No commission will be earned for this booking.",
+                "minimum_rate" => $account->agent_rate,
+                "entered_rate" => $data->custom_rate,
+            ]);
+
+            exit;
+        }
+
+        $commissionable = 0;
+        $below_rate     = 1;
     }
 
-    $booking->custom_rate = $data->custom_rate;
-    $booking->subtotal    = $data->custom_rate * $duration;
+    $booking->commissionable = $commissionable;
+    $booking->below_rate     = $below_rate;
+    $booking->custom_rate    = $data->custom_rate;
+    $booking->subtotal       = $data->custom_rate * $duration;
 
 } else {
     $fleet->id = $booking->vehicle_id;

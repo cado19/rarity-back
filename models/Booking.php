@@ -50,6 +50,8 @@ class Booking
     public $payment_ref;    // reference number of a booking_payment
     public $override;
     public $duration;
+    public $commissionable;
+    public $below_rate;
     public $created_at;
 
     // Constructor with DB
@@ -717,7 +719,7 @@ class Booking
         $status = "complete";
 
         try {
-            $query = "SELECT b.id, b.booking_no, c.first_name AS c_fname, c.last_name AS c_lname,
+            $query = "SELECT b.id, b.booking_no, b.duration AS duration, c.first_name AS c_fname, c.last_name AS c_lname,
                          v.model, v.make, v.number_plate, v.category_id,
                          b.start_date, b.end_date, b.status, b.total
                   FROM customer_details c
@@ -725,6 +727,7 @@ class Booking
                   INNER JOIN vehicle_basics v ON b.vehicle_id = v.id
                   WHERE b.account_id = ?
                     AND b.status = ?
+                    AND b.commissionable = 1
                     AND b.start_date BETWEEN ? AND ?
                   ORDER BY b.created_at DESC";
 
@@ -754,8 +757,8 @@ class Booking
         $sql    = "INSERT INTO bookings
                     (customer_id, vehicle_id, account_driver_id, start_date, end_date, start_time, end_time,
                      custom_rate, total, account_id, status, in_capital, out_capital, driver_fee, vat, subtotal, duration,
-                     courtesy, claim_no, accident_vehicle_reg)
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                     courtesy, claim_no, accident_vehicle_reg, commissionable, below_rate)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
         $stmt = $this->con->prepare($sql);
 
@@ -780,6 +783,8 @@ class Booking
             $this->courtesy,
             $this->claim_no,
             $this->accident_vehicle_reg,
+            $this->commissionable,
+            $this->below_rate,
         ])) {
             $this->id = $this->con->lastInsertId();
 
@@ -1080,11 +1085,11 @@ class Booking
             // 5. Update vehicle mileage + availability
             $availability = ($maintenance === 'yes') ? 'unavailable' : 'available';
 
-            // $sqlVehicle = "UPDATE vehicle_basics
-            //             SET mileage = ?, availability = ?
-            //             WHERE id = ?";
-            // $stmtVehicle = $this->con->prepare($sqlVehicle);
-            // $stmtVehicle->execute([$this->mileage, $availability, $this->vehicle_id]);
+            $sqlVehicle = "UPDATE vehicle_basics
+                        SET availability = ?
+                        WHERE id = ?";
+            $stmtVehicle = $this->con->prepare($sqlVehicle);
+            $stmtVehicle->execute([$availability, $this->vehicle_id]);
 
             $this->con->commit();
 
@@ -1218,6 +1223,8 @@ class Booking
             $stmt = $this->con->prepare($query);
 
             $stmt->execute([$previousStatus, $this->id]);
+
+            // Update vehicle availability based on previous status value
 
             // 4. Log revert action in booking history
             $this->log_history($this->id, $this->account_id, 'revert', ['status' => $currentBooking['status']], ['status' => $previousStatus]);
@@ -1440,7 +1447,9 @@ class Booking
                 subtotal = ?,
                 vat = ?,
                 total = ?,
-                driver_fee = ?
+                driver_fee = ?,
+                commissionable = ?,
+                below_rate = ?
             WHERE id = ?";
 
         $stmt = $this->con->prepare($sql);
@@ -1460,6 +1469,8 @@ class Booking
             $this->vat,
             $this->total,
             $this->driver_fee,
+            $this->commissionable,
+            $this->below_rate,
             $this->id,
         ]);
     }
