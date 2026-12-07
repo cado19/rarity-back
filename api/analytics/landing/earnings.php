@@ -15,7 +15,7 @@ $db       = $database->connect();
 
 $stat = new Analytics($db);
 
-$result = $stat->earned_revenue();
+$result = $stat->revenue_this_month();
 
 $response = [];
 

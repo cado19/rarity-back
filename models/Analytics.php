@@ -33,28 +33,99 @@ class Analytics
     }
 
     // earned revenue this month
-    public function earned_revenue()
+    public function revenue_this_month()
     {
-        $sql  = "SELECT monthname(created_at) AS Month, sum(total) AS total FROM bookings WHERE datediff(now(), start_date) <= 30 GROUP BY Month";
+        $sql = "
+        SELECT IFNULL(SUM(total),0) AS total
+        FROM bookings
+        WHERE status != 'cancelled'
+        AND YEAR(start_date) = YEAR(CURDATE())
+        AND MONTH(start_date) = MONTH(CURDATE())
+    ";
+
         $stmt = $this->con->prepare($sql);
         $stmt->execute();
 
-        $row         = $stmt->fetch(PDO::FETCH_ASSOC);
-        $this->total = $row['total'];
-        $this->month = $row['Month'];
-
+        return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
     // get the number of bookings in the current month
-    public function booking_count_this_month()
+    public function bookings_this_month()
     {
-        $sql  = "SELECT count(b.id) AS total FROM bookings b  WHERE datediff(now(), start_date) <= 30";
+        $sql = "
+        SELECT COUNT(*) AS total
+        FROM bookings
+        WHERE status != 'cancelled'
+        AND YEAR(start_date) = YEAR(CURDATE())
+        AND MONTH(start_date) = MONTH(CURDATE())
+    ";
+
         $stmt = $this->con->prepare($sql);
         $stmt->execute();
 
-        $row         = $stmt->fetch(PDO::FETCH_ASSOC);
-        $this->total = $row['total'];
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
 
+    // Outstanding invoices
+    public function outstanding_invoices()
+    {
+        $sql = "
+            SELECT IFNULL(SUM(balance.balance),0) AS total
+            FROM (
+                SELECT
+                    i.id,
+                    (
+                        (
+                            b.duration *
+                            COALESCE(NULLIF(b.custom_rate,0), vp.daily_rate)
+                        )
+                        -
+                        IFNULL(SUM(ip.amount),0)
+                    ) AS balance
+                FROM invoices i
+                JOIN bookings b
+                    ON b.id = i.booking_id
+                JOIN vehicle_pricing vp
+                    ON vp.vehicle_id = b.vehicle_id
+                LEFT JOIN invoice_payments ip
+                    ON ip.invoice_id = i.id
+                WHERE i.status IN ('unpaid','partially_paid')
+                GROUP BY
+                    i.id,
+                    b.duration,
+                    b.custom_rate,
+                    vp.daily_rate
+            ) balance
+        ";
+
+        $stmt = $this->con->prepare($sql);
+        $stmt->execute();
+
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    // Top Agents
+    public function top_agents()
+    {
+        $sql = "
+            SELECT
+                a.id,
+                a.name,
+                COUNT(b.id) AS booking_count,
+                SUM(b.total) AS revenue
+            FROM bookings b
+            JOIN accounts a
+                ON a.id = b.account_id
+            WHERE b.status != 'cancelled'
+            GROUP BY a.id
+            ORDER BY revenue DESC
+            LIMIT 5
+        ";
+
+        $stmt = $this->con->prepare($sql);
+        $stmt->execute();
+
+        return $stmt;
     }
 
     public function most_popular_categories()
@@ -68,18 +139,42 @@ class Analytics
         return $stmt;
     }
 
-    public function revenue_ninety_days()
+    public function revenue_by_year()
     {
-        $sql = "SELECT monthname(start_date) AS Month, month(start_date) AS MonthNumber, sum(total) AS Total from bookings WHERE start_date >= DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 3 MONTH)
-            -- AND start_date < DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 2 MONTH)
-            group by Month, MonthNumber ORDER BY MonthNumber ASC";
+        $sql = "
+        SELECT
+            MONTH(start_date) AS month_number,
+            MONTHNAME(start_date) AS month_name,
+            SUM(total) AS total
+        FROM bookings
+        WHERE status = 'complete'
+        AND YEAR(start_date) = ?
+        GROUP BY
+            MONTH(start_date),
+            MONTHNAME(start_date)
+        ORDER BY month_number
+    ";
 
         $stmt = $this->con->prepare($sql);
-        $stmt->execute();
+        $stmt->execute([$this->year]);
 
         return $stmt;
     }
     // VEHICLE ALL TIME STATS
+
+    public function active_vehicles_count()
+    {
+        $sql = "
+        SELECT COUNT(*) AS total
+        FROM bookings
+        WHERE status = 'active'
+    ";
+
+        $stmt = $this->con->prepare($sql);
+        $stmt->execute();
+
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
 
     //most profitable all time vehicle
     public function profitable_vehicle()

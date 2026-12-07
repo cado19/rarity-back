@@ -1,11 +1,8 @@
 <?php
-// this file will deliver number of bookings this month to external requests
-
-// Headers
-header('Access-Control-Allow-Origin: *');
-header('Content-Type: application/json');
+// this file will deliver last 90 day revenue to external requests
 
 // include necessary files
+include_once '../../../config/cors.php';
 include_once '../../../config/Database.php';
 include_once '../../../models/Analytics.php';
 
