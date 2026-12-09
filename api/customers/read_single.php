@@ -1,11 +1,9 @@
 <?php
-// THIS FILE WILL DELIVER A SINGLE customerS TO EXTERNAL REQUESTS
-
-// Headers
-header('Access-Control-Allow-Origin: *');
-header('Content-Type: application/json');
+  // THIS FILE WILL DELIVER A SINGLE customer TO EXTERNAL REQUESTS
+. // api/customers/read_single.php
 
 // include necessary files
+include_once '../../config/cors.php';
 include_once '../../config/Database.php';
 include_once '../../models/Customer.php';
 

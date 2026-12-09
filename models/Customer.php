@@ -1,5 +1,5 @@
 <?php
-// this class is a model for vehicle details.
+// this class is a model for customer details.
 class Customer
 {
     // DB STUFF
@@ -23,6 +23,7 @@ class Customer
     public $id_back_image;
     public $profile_image;
     public $license_image;
+    public $account_id;
     public $created_at;
 
     // Constructor with DB
@@ -153,8 +154,8 @@ class Customer
     public function create()
     {
         $sql = "INSERT INTO customer_details
-        (first_name, last_name, email, id_type, id_no, dl_no, dl_expiration, phone_no, residential_address, work_address, date_of_birth, account_id)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        (first_name, last_name, email, id_type, id_no, dl_no, dl_expiration, phone_no, residential_address, work_address, date_of_birth,profile_image, id_image, id_back_image, license_image, account_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         $stmt = $this->con->prepare($sql);
 
@@ -171,6 +172,12 @@ class Customer
                 htmlspecialchars(strip_tags($this->residential_address)),
                 htmlspecialchars(strip_tags($this->work_address)),
                 ! empty($this->date_of_birth) ? htmlspecialchars(strip_tags($this->date_of_birth)) : null,
+
+                $this->profile_image,
+                $this->id_image,
+                $this->id_back_image,
+                $this->license_image,
+
                 $this->account_id, // salesperson ID
             ]);
 
@@ -232,6 +239,29 @@ class Customer
             printf("Error :  % s . \n ", $stmt->error);
             return false;
         }
+    }
+
+    public function saveImage($file, $folder)
+    {
+
+        $baseDir = $_SERVER['DOCUMENT_ROOT'] . "/files/customers/" . $folder;
+
+        if (! file_exists($baseDir)) {
+
+            mkdir(
+                $baseDir,
+                0775,
+                true
+            );
+        }
+
+        $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+
+        $fileName = uniqid() . "." . $extension;
+
+        move_uploaded_file($file['tmp_name'], "$baseDir/$fileName");
+
+        return $fileName;
     }
 
     public function delete_customer()
