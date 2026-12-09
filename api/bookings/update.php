@@ -20,15 +20,16 @@ $driver  = new Driver($db);
 $data = json_decode(file_get_contents('php://input'));
 
 // Assign booking properties
-$booking->id         = $data->booking_id;
-$booking->account_id = $data->account_id;
-$booking->c_id       = $data->customer_id;
-$booking->vehicle_id = $data->vehicle_id;
-$booking->d_id       = $data->driver_id;
-$booking->start_date = $data->start_date;
-$booking->end_date   = $data->end_date;
-$booking->start_time = $data->start_time;
-$booking->end_time   = $data->end_time;
+$booking->id           = $data->booking_id;
+$booking->account_id   = $data->account_id;
+$booking->c_id         = $data->customer_id;
+$booking->vehicle_id   = $data->vehicle_id;
+$booking->d_id         = $data->driver_id;
+$booking->start_date   = $data->start_date;
+$booking->end_date     = $data->end_date;
+$booking->start_time   = $data->start_time;
+$booking->end_time     = $data->end_time;
+$booking->voucher_rate = $data->voucher_rate;
 
 // Fetch old booking for logging history
 $oldBooking = $booking->get_booking_data();

@@ -35,6 +35,7 @@ $booking->in_capital           = $data['in_capital'];
 $booking->out_capital          = $data['out_capital'];
 $booking->courtesy             = ! empty($data['courtesy']) ? 1 : 0;
 $booking->claim_no             = $data['claim_no'] ?? null;
+$booking->voucher_rate         = $data['voucher_rate'] ?? null;
 $booking->accident_vehicle_reg = $data['accident_vehicle_reg'] ?? null;
 
 $duration = Booking::calculateDuration(

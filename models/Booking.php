@@ -24,6 +24,7 @@ class Booking
     public $ct_status; // contract signature status
     public $daily_rate;
     public $custom_rate;
+    public $voucher_rate;
     public $mileage; // mileage value either from booking table or from form in complete booking process
     public $total;
     public $subtotal;
@@ -756,9 +757,9 @@ class Booking
         $status = "upcoming";
         $sql    = "INSERT INTO bookings
                     (customer_id, vehicle_id, account_driver_id, start_date, end_date, start_time, end_time,
-                     custom_rate, total, account_id, status, in_capital, out_capital, driver_fee, vat, subtotal, duration,
+                     custom_rate, voucher_rate, total, account_id, status, in_capital, out_capital, driver_fee, vat, subtotal, duration,
                      courtesy, claim_no, accident_vehicle_reg, commissionable, below_rate)
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
         $stmt = $this->con->prepare($sql);
 
@@ -771,6 +772,7 @@ class Booking
             $this->start_time,
             $this->end_time,
             $this->custom_rate,
+            $this->voucher_rate,
             $this->total,
             $this->account_id,
             $status,
@@ -1444,6 +1446,7 @@ class Booking
                 end_time = ?,
                 duration = ?,
                 custom_rate = ?,
+                voucher_rate = ?,
                 subtotal = ?,
                 vat = ?,
                 total = ?,
@@ -1465,6 +1468,7 @@ class Booking
             $this->end_time,
             $this->duration,
             $this->custom_rate,
+            $this->voucher_rate,
             $this->subtotal,
             $this->vat,
             $this->total,
