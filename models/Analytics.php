@@ -116,7 +116,7 @@ class Analytics
             FROM bookings b
             JOIN accounts a
                 ON a.id = b.account_id
-            WHERE b.status != 'cancelled'
+            WHERE b.status IN ('active', 'complete')
             GROUP BY a.id
             ORDER BY revenue DESC
             LIMIT 5
