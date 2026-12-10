@@ -147,7 +147,7 @@ class Analytics
             MONTHNAME(start_date) AS month_name,
             SUM(total) AS total
         FROM bookings
-        WHERE status = 'complete'
+        WHERE status IN ('active', 'complete')
         AND YEAR(start_date) = ?
         GROUP BY
             MONTH(start_date),
